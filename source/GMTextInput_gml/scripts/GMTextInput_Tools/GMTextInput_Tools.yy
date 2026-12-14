@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMTextInput_Tools",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMTextInput_Tools",
+  "parent":{"name":"GMTextInput","path":"folders/GMTextInput.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

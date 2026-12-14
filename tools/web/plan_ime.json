@@ -1,0 +1,441 @@
+{
+ "timeout": 120000,
+ "pre": [
+  {
+   "cdp": [
+    "Emulation.setFocusEmulationEnabled",
+    {
+     "enabled": true
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "wait": 6000
+  },
+  {
+   "click": [
+    600,
+    645
+   ]
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return [e.tagName,e.type,e.inputMode,e.enterKeyHint,e.value,Math.round(r.left),Math.round(r.top)].join('|')})()"
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyDown",
+     "key": "h",
+     "code": "KeyH",
+     "windowsVirtualKeyCode": 72,
+     "modifiers": 0,
+     "text": "h"
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "h",
+     "code": "KeyH",
+     "windowsVirtualKeyCode": 72,
+     "modifiers": 0
+    }
+   ]
+  },
+  {
+   "wait": 120
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyDown",
+     "key": "i",
+     "code": "KeyI",
+     "windowsVirtualKeyCode": 73,
+     "modifiers": 0,
+     "text": "i"
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "i",
+     "code": "KeyI",
+     "windowsVirtualKeyCode": 73,
+     "modifiers": 0
+    }
+   ]
+  },
+  {
+   "wait": 120
+  },
+  {
+   "cdp": [
+    "Input.imeSetComposition",
+    {
+     "text": "n",
+     "selectionStart": 1,
+     "selectionEnd": 1
+    }
+   ]
+  },
+  {
+   "wait": 200
+  },
+  {
+   "cdp": [
+    "Input.imeSetComposition",
+    {
+     "text": "に",
+     "selectionStart": 1,
+     "selectionEnd": 1
+    }
+   ]
+  },
+  {
+   "wait": 200
+  },
+  {
+   "cdp": [
+    "Input.imeSetComposition",
+    {
+     "text": "にほん",
+     "selectionStart": 3,
+     "selectionEnd": 3
+    }
+   ]
+  },
+  {
+   "wait": 200
+  },
+  {
+   "shot": "composing"
+  },
+  {
+   "eval": "(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return [e.tagName,e.type,e.inputMode,e.enterKeyHint,e.value,Math.round(r.left),Math.round(r.top)].join('|')})()"
+  },
+  {
+   "cdp": [
+    "Input.imeSetComposition",
+    {
+     "text": "日本",
+     "selectionStart": 2,
+     "selectionEnd": 2
+    }
+   ]
+  },
+  {
+   "wait": 200
+  },
+  {
+   "cdp": [
+    "Input.insertText",
+    {
+     "text": "日本"
+    }
+   ]
+  },
+  {
+   "wait": 250
+  },
+  {
+   "eval": "(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return [e.tagName,e.type,e.inputMode,e.enterKeyHint,e.value,Math.round(r.left),Math.round(r.top)].join('|')})()"
+  },
+  {
+   "cdp": [
+    "Input.imeSetComposition",
+    {
+     "text": "ㅎ",
+     "selectionStart": 1,
+     "selectionEnd": 1
+    }
+   ]
+  },
+  {
+   "wait": 200
+  },
+  {
+   "cdp": [
+    "Input.imeSetComposition",
+    {
+     "text": "하",
+     "selectionStart": 1,
+     "selectionEnd": 1
+    }
+   ]
+  },
+  {
+   "wait": 200
+  },
+  {
+   "cdp": [
+    "Input.imeSetComposition",
+    {
+     "text": "한",
+     "selectionStart": 1,
+     "selectionEnd": 1
+    }
+   ]
+  },
+  {
+   "wait": 200
+  },
+  {
+   "cdp": [
+    "Input.insertText",
+    {
+     "text": "한"
+    }
+   ]
+  },
+  {
+   "wait": 250
+  },
+  {
+   "cdp": [
+    "Input.imeSetComposition",
+    {
+     "text": "x",
+     "selectionStart": 1,
+     "selectionEnd": 1
+    }
+   ]
+  },
+  {
+   "wait": 200
+  },
+  {
+   "cdp": [
+    "Input.imeSetComposition",
+    {
+     "text": "",
+     "selectionStart": 0,
+     "selectionEnd": 0
+    }
+   ]
+  },
+  {
+   "wait": 200
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "rawKeyDown",
+     "key": "ArrowLeft",
+     "code": "ArrowLeft",
+     "windowsVirtualKeyCode": 37,
+     "modifiers": 0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "ArrowLeft",
+     "code": "ArrowLeft",
+     "windowsVirtualKeyCode": 37,
+     "modifiers": 0
+    }
+   ]
+  },
+  {
+   "wait": 120
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "rawKeyDown",
+     "key": "ArrowLeft",
+     "code": "ArrowLeft",
+     "windowsVirtualKeyCode": 37,
+     "modifiers": 8
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "ArrowLeft",
+     "code": "ArrowLeft",
+     "windowsVirtualKeyCode": 37,
+     "modifiers": 8
+    }
+   ]
+  },
+  {
+   "wait": 120
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "rawKeyDown",
+     "key": "z",
+     "code": "KeyZ",
+     "windowsVirtualKeyCode": 90,
+     "modifiers": 2
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "z",
+     "code": "KeyZ",
+     "windowsVirtualKeyCode": 90,
+     "modifiers": 2
+    }
+   ]
+  },
+  {
+   "wait": 120
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "rawKeyDown",
+     "key": "z",
+     "code": "KeyZ",
+     "windowsVirtualKeyCode": 90,
+     "modifiers": 10
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "z",
+     "code": "KeyZ",
+     "windowsVirtualKeyCode": 90,
+     "modifiers": 10
+    }
+   ]
+  },
+  {
+   "wait": 120
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "rawKeyDown",
+     "key": "a",
+     "code": "KeyA",
+     "windowsVirtualKeyCode": 65,
+     "modifiers": 2
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "a",
+     "code": "KeyA",
+     "windowsVirtualKeyCode": 65,
+     "modifiers": 2
+    }
+   ]
+  },
+  {
+   "wait": 120
+  },
+  {
+   "cdp": [
+    "Input.insertText",
+    {
+     "text": "😀é"
+    }
+   ]
+  },
+  {
+   "wait": 250
+  },
+  {
+   "shot": "after"
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyDown",
+     "key": "Enter",
+     "code": "Enter",
+     "windowsVirtualKeyCode": 13,
+     "modifiers": 0,
+     "text": "\r"
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "Enter",
+     "code": "Enter",
+     "windowsVirtualKeyCode": 13,
+     "modifiers": 0
+    }
+   ]
+  },
+  {
+   "wait": 120
+  },
+  {
+   "wait": 300
+  },
+  {
+   "shot": "sent"
+  }
+ ]
+}

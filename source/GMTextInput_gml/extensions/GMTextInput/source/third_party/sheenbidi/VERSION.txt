@@ -1,0 +1,1 @@
+SheenBidi 2.9.0 (Apache License 2.0), https://github.com/Tehreer/SheenBidi tag v2.9.0, unmodified: Headers, Source, LICENSE

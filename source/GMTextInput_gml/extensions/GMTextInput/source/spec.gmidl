@@ -1,0 +1,429 @@
+[gml_api]
+module GMTextInput;
+
+// GMTextInput: text entry for GameMaker. A field holds its text, caret, selection and undo in native memory, gets its letters from
+// the system's input methods (composed Japanese, Chinese and Korean, accents, emoji, phone keyboards) and works out where every
+// letter goes. The game draws it. GMTextInput_Tools has the drawing, the mouse and a ready-made TextInputBox.
+//
+// Places in a text are numbers of characters, as string_length counts them: 0 is before the first letter. An emoji can be several
+// characters; the caret never stops inside one.
+//
+// Functions that can fail return a negative TextInputError.
+
+[global, bind = typed_gml]
+enum TextInputError : int32
+{
+    Ok = 0,
+    InvalidField = -1,    // no such field (any more)
+    InvalidArgument = -2,
+    NotSupported = -3,    // not on this platform
+    NotFocused = -4,
+    NotAllowed = -5,      // a read-only field, or a password that should be copied
+    Failed = -6
+}
+
+// callback(event, field, detail). The text itself is never sent: read it with text_input_get_text
+[global, bind = typed_gml]
+enum TextInputEvent : int32
+{
+    Focus = 0,
+    Blur = 1,
+    Change = 2,       // detail: the new length
+    Selection = 3,    // the caret or the selection moved, and the text didn't change. detail: the caret
+    Composition = 4,  // detail: length of what is being composed, 0 when it ended
+    Submit = 5,       // Enter, or the action key of a phone's keyboard
+    Cancel = 6,       // Escape
+    Next = 7,         // Tab. detail: the field that has the focus now, 0 when there is no other
+    Previous = 8,     // Shift+Tab
+    Above = 9,        // Up in the first line: a chat may show its last message
+    Below = 10,       // Down in the last line
+    Refused = 11      // detail: a TextInputRefusal
+}
+
+[global, bind = typed_gml]
+enum TextInputRefusal : int32
+{
+    TooLong = 1,
+    Filtered = 2,
+    ReadOnly = 3,
+    Secret = 4        // a password isn't copied
+}
+
+// text_input_set_option
+[global, bind = typed_gml]
+enum TextInputOption : int32
+{
+    Multiline = 0,      // 1: Enter makes a new line. Default 0
+    Password = 1,       // 1: dots instead of letters; no copy, no undo, no suggestions. Default 0
+    ReadOnly = 2,       // 1: can be selected and copied. Default 0
+    MaxLength = 3,      // characters. 0 = no limit, the default
+    MaxBytes = 4,       // the same in bytes of UTF-8, for servers that count those
+    Filter = 5,         // TextInputFilter. Default None
+    Keyboard = 6,       // TextInputKeyboard: which keyboard a phone shows
+    ReturnKey = 7,      // TextInputReturnKey: what its action key says
+    Capitals = 8,       // TextInputCapitals: what a phone's keyboard writes in capitals by itself
+    Autocorrect = 9,    // 0 = as the player has set it, 1 = on, 2 = off. Phones and browsers
+    Autofill = 10,      // TextInputAutofill: what a phone or browser may offer to fill in
+    NoLearning = 11,    // 1: asks keyboards not to remember what is typed. Android and Windows. Passwords always ask
+    EnterSubmits = 12,  // 1: with several lines, Enter is Submit and Shift+Enter makes a new line
+    BlurOnSubmit = 13,  // 1: Submit also takes the focus away and closes a phone's keyboard
+    TabStop = 14,       // order in which Tab goes through the fields. 0 = it skips this one, the default
+    AcceptTab = 15,     // 1: with several lines, Tab writes a tab
+    Wrap = 16,          // 0: long lines go on to the right. Default 1
+    Align = 17,         // TextInputAlign
+    Direction = 18,     // TextInputDirection
+    TabWidth = 19,      // in spaces. Default 4
+    UndoLimit = 20,     // steps. 0 = no undo. Default 200
+    WordMoves = 21      // Ctrl+Right: 0 = as the platform does, 1 = to the next word's start (Windows), 2 = to this word's end (Mac)
+}
+
+[global, bind = typed_gml]
+enum TextInputFilter : int32
+{
+    None = 0,
+    Digits = 1,         // 0-9
+    Integer = 2,        // and a minus sign in front
+    Decimal = 3,        // and one point or comma
+    Letters = 4,        // of any language
+    Alphanumeric = 5,
+    Ascii = 6,          // the 95 that a US keyboard writes
+    Identifier = 7      // a-z A-Z 0-9 _ - .
+}
+
+[global, bind = typed_gml]
+enum TextInputKeyboard : int32
+{
+    Text = 0,
+    Email = 1,
+    Url = 2,
+    Number = 3,
+    Decimal = 4,
+    Phone = 5,
+    Search = 6,
+    Ascii = 7           // Latin letters only
+}
+
+[global, bind = typed_gml]
+enum TextInputReturnKey : int32 { Default = 0, Done = 1, Go = 2, Next = 3, Search = 4, Send = 5 }
+
+[global, bind = typed_gml]
+enum TextInputCapitals : int32 { None = 0, Words = 1, Sentences = 2, All = 3 }
+
+[global, bind = typed_gml]
+enum TextInputAutofill : int32
+{
+    None = 0,
+    Username = 1,
+    Password = 2,       // one that exists
+    NewPassword = 3,    // the phone may suggest a strong one
+    Email = 4,
+    OneTimeCode = 5,    // from a text message
+    Name = 6,
+    GivenName = 7,
+    FamilyName = 8,
+    Phone = 9,
+    Street = 10,
+    City = 11,
+    PostalCode = 12,
+    Country = 13
+}
+
+[global, bind = typed_gml]
+enum TextInputAlign : int32 { Start = 0, Center = 1, Right = 2, Left = 3 } // Start: left, or right in text written from right to left
+
+[global, bind = typed_gml]
+enum TextInputDirection : int32 { Auto = 0, LeftToRight = 1, RightToLeft = 2 } // Auto: by the paragraph's first letter
+
+// text_input_command
+[global, bind = typed_gml]
+enum TextInputCommand : int32
+{
+    Left = 0, Right = 1, WordLeft = 2, WordRight = 3, LineStart = 4, LineEnd = 5, Up = 6, Down = 7, PageUp = 8, PageDown = 9, Start = 10, End = 11,
+    SelectAll = 12, SelectWord = 13, SelectLine = 14, SelectNone = 15,
+    DeleteBack = 16, DeleteForward = 17, DeleteWordBack = 18, DeleteWordForward = 19, DeleteToLineStart = 20, DeleteToLineEnd = 21, DeleteSelection = 22,
+    Undo = 23, Redo = 24, Copy = 25, Cut = 26, Paste = 27, NewLine = 28, Tab = 29, Submit = 30, Cancel = 31, Next = 32, Previous = 33
+}
+
+// How a part of the composition is marked
+[global, bind = typed_gml]
+enum TextInputClause : int32
+{
+    Typed = 0,          // a thin line
+    Converted = 1,      // the input method chose a word
+    Target = 2          // the player is choosing now: a thick line
+}
+
+[global, bind = typed_gml]
+enum TextInputPointer : int32 { Press = 0, Drag = 1, Release = 2 }
+
+// text_input_get_info
+[global]
+class `[[TextInputInfo]]` prototype Object
+{
+    [field] property backend : string { get; set; }         // "IMM32", "NSTextInputClient", "XIM", "InputConnection", "UITextInput", "browser"
+    [field] property method : string { get; set; }          // the input method or keyboard layout, when it can be known; else ""
+    [field] property composes : bool { get; set; }          // composed text can arrive
+    [field] property virtual_keyboard : bool { get; set; }  // text_input_keyboard_show does something
+    [field] property blocks_keys : bool { get; set; }       // while a field has the focus, keyboard_check doesn't see the keys
+    [field] property emoji_picker : bool { get; set; }      // text_input_show_emoji_picker does something
+    [field] property autofill : bool { get; set; }
+}
+
+// text_input_get_composition
+[global]
+class `[[TextInputComposition]]` prototype Object
+{
+    [field] property start : real { get; set; }             // where it is in the text, which contains it
+    [field] property length : real { get; set; }
+    [field] property caret : real { get; set; }             // from its start
+    [field] property clauses : real { get; set; }           // how many: text_input_get_clause
+    [field] property text : string { get; set; }
+}
+
+// text_input_get_clause
+[global]
+class `[[TextInputClauseInfo]]` prototype Object
+{
+    [field] property start : real { get; set; }             // from the composition's start
+    [field] property length : real { get; set; }
+    [field] property style : real { get; set; }             // TextInputClause
+}
+
+[global]
+class `[[TextInputRect]]` prototype Object
+{
+    [field] property x : real { get; set; }
+    [field] property y : real { get; set; }
+    [field] property w : real { get; set; }
+    [field] property h : real { get; set; }
+}
+
+// =====================================================================================================================
+// General
+// =====================================================================================================================
+
+[global, bind = typed_gml]
+function text_input_get_version() : string;
+
+// false only in a browser that is still starting the extension
+[global, bind = typed_gml]
+function text_input_is_ready() : bool;
+
+[global, bind = typed_gml, type_hint = `TextInputInfo?`]
+function text_input_get_info() : gmval;
+
+// Destroys all fields and fonts. Also runs by itself when the game ends
+[global, finish_fn, bind = typed_gml]
+function text_input_shutdown() : unit;
+
+// =====================================================================================================================
+// Fields
+// =====================================================================================================================
+
+// callback(event, field, detail) or undefined. Returns the field's number
+[global, bind = typed_gml]
+function text_input_create([type_hint = `func?`] callback : gmval) : int32;
+
+[global, bind = typed_gml]
+function text_input_destroy(field : int32) : int32;
+
+[global, bind = typed_gml]
+function text_input_exists(field : int32) : bool;
+
+// option: TextInputOption
+[global, bind = typed_gml]
+function text_input_set_option(field : int32, option : int32, value : real) : int32;
+
+[global, bind = typed_gml]
+function text_input_get_option(field : int32, option : int32) : real;
+
+// Letters that may be typed besides those of the filter, and letters that may not. "" = none
+[global, bind = typed_gml]
+function text_input_set_allowed(field : int32, allowed : string, blocked : string) : int32;
+
+// What a password shows for each letter. Default "•", or "?" when the font doesn't have it
+[global, bind = typed_gml]
+function text_input_set_mask(field : int32, letter : string) : int32;
+
+// Filters and the length limit don't hold for the game. keep_undo: the player can undo it
+[global, bind = typed_gml]
+function text_input_set_text(field : int32, text : string, keep_undo : bool) : int32;
+
+// Everything, also what is still being composed
+[global, bind = typed_gml]
+function text_input_get_text(field : int32) : string;
+
+[global, bind = typed_gml]
+function text_input_get_text_part(field : int32, from : real, to : real) : string;
+
+[global, bind = typed_gml]
+function text_input_get_selected_text(field : int32) : string;
+
+[global, bind = typed_gml]
+function text_input_get_length(field : int32) : real;
+
+// Where the caret is, in place of what is selected. Filters and limits hold
+[global, bind = typed_gml]
+function text_input_insert(field : int32, text : string) : int32;
+
+// =====================================================================================================================
+// Caret, selection, commands
+// =====================================================================================================================
+
+// The selection goes from the anchor, which stays, to the caret, which moves. The same number twice: no selection
+[global, bind = typed_gml]
+function text_input_set_selection(field : int32, anchor : real, caret : real) : int32;
+
+[global, bind = typed_gml]
+function text_input_get_caret(field : int32) : real;
+
+[global, bind = typed_gml]
+function text_input_get_anchor(field : int32) : real;
+
+// What the keys do (TextInputCommand), for buttons and gamepads. extend: the caret's moves select, as with Shift
+[global, bind = typed_gml]
+function text_input_command(field : int32, command : int32, extend : bool) : int32;
+
+[global, bind = typed_gml]
+function text_input_can_undo(field : int32) : bool;
+
+[global, bind = typed_gml]
+function text_input_can_redo(field : int32) : bool;
+
+[global, bind = typed_gml]
+function text_input_clear_undo(field : int32) : int32;
+
+// =====================================================================================================================
+// Composition: what an input method is still working on
+// =====================================================================================================================
+
+// undefined when nothing is being composed
+[global, bind = typed_gml, type_hint = `TextInputComposition?`]
+function text_input_get_composition(field : int32) : gmval;
+
+[global, bind = typed_gml, type_hint = `TextInputClauseInfo?`]
+function text_input_get_clause(field : int32, index : int32) : gmval;
+
+// keep: what is there becomes normal text; else it goes
+[global, bind = typed_gml]
+function text_input_finish_composition(field : int32, keep : bool) : int32;
+
+// =====================================================================================================================
+// Focus and the keyboard on the screen
+// =====================================================================================================================
+
+// One field at a time gets what is typed. On phones its keyboard opens
+[global, bind = typed_gml]
+function text_input_focus(field : int32) : int32;
+
+[global, bind = typed_gml]
+function text_input_blur() : int32;
+
+// 0: none
+[global, bind = typed_gml]
+function text_input_get_focus() : int32;
+
+// callback(visible, height) when a phone's keyboard opens, closes or changes its size, or undefined. height in window pixels, from below
+[global, bind = typed_gml]
+function text_input_on_keyboard([type_hint = `func?`] callback : gmval) : int32;
+
+// Opens or closes it while a field keeps the focus
+[global, bind = typed_gml]
+function text_input_keyboard_show(show : bool) : int32;
+
+[global, bind = typed_gml]
+function text_input_keyboard_is_visible() : bool;
+
+[global, bind = typed_gml]
+function text_input_keyboard_get_height() : real;
+
+[global, bind = typed_gml]
+function text_input_show_emoji_picker() : int32;
+
+// =====================================================================================================================
+// Layout: for drawing. GMTextInput_Tools does all of this
+// =====================================================================================================================
+
+// A font is a list of widths that the game measures
+[global, bind = typed_gml]
+function text_input_font_create(line_height : real, kerning : bool) : int32;
+
+[global, bind = typed_gml]
+function text_input_font_set_line_height(font : int32, line_height : real) : int32;
+
+// count times three f32: a letter, 0 or the letter after it, and the width (below 0: not in the font) or the kerning of both
+[global, bind = typed_gml]
+function text_input_font_set_widths(font : int32, [type_hint = buffer] buffer : gmval, offset : real, count : int32) : int32;
+
+[global, bind = typed_gml]
+function text_input_set_font(field : int32, font : int32) : int32;
+
+// The letters without a width yet: couples of a letter and chr(1), or of two letters whose kerning is asked for
+[global, bind = typed_gml]
+function text_input_get_missing(field : int32) : string;
+
+// The room for the text, in the font's pixels
+[global, bind = typed_gml]
+function text_input_set_size(field : int32, width : real, height : real) : int32;
+
+// Where the text's room is in the window, in window pixels, and how much larger than the font's pixels: for the list of candidates,
+// and for touches in a browser. Call it every frame in which the field is drawn
+[global, bind = typed_gml]
+function text_input_set_place(field : int32, x : real, y : real, scale_x : real, scale_y : real, window_width : real, window_height : real) : int32;
+
+[global, bind = typed_gml]
+function text_input_scroll_to(field : int32, x : real, y : real) : int32;
+
+[global, bind = typed_gml]
+function text_input_get_scroll_x(field : int32) : real;
+
+[global, bind = typed_gml]
+function text_input_get_scroll_y(field : int32) : real;
+
+[global, bind = typed_gml]
+function text_input_get_content_width(field : int32) : real;
+
+[global, bind = typed_gml]
+function text_input_get_content_height(field : int32) : real;
+
+[global, bind = typed_gml]
+function text_input_get_line_count(field : int32) : real;
+
+// Where a caret at that place would be, inside the text's room
+[global, bind = typed_gml, type_hint = `TextInputRect?`]
+function text_input_get_rect(field : int32, index : real) : gmval;
+
+[global, bind = typed_gml]
+function text_input_index_at(field : int32, x : real, y : real) : real;
+
+// The mouse or a finger in the text's room. phase: TextInputPointer. Two presses select a word, three a paragraph
+[global, bind = typed_gml]
+function text_input_pointer(field : int32, phase : int32, x : real, y : real, extend : bool) : int32;
+
+// Changes when the field looks different. Below 0: letters wait for their widths
+[global, bind = typed_gml]
+function text_input_get_revision(field : int32) : real;
+
+// Writes what must be drawn (docs/VIEW.md). Returns the bytes needed; when that is more than the buffer has, nothing useful is written
+[global, bind = typed_gml]
+function text_input_get_view(field : int32, [type_hint = buffer] buffer : gmval, offset : real) : real;
+
+// A line of text that isn't in a field, ready for draw_text, which knows neither Arabic's joined letters nor text from right to left.
+// Other text comes back as it was. direction: TextInputDirection
+[global, bind = typed_gml]
+function text_input_get_visual(text : string, direction : int32) : string;
+
+// =====================================================================================================================
+// Tests: as if the system had sent it to the field with the focus
+// =====================================================================================================================
+
+[global, bind = typed_gml]
+function text_input_simulate_text(text : string) : int32;
+
+// The part of target_length letters from target_start is marked as the one being chosen. commit: it becomes normal text
+[global, bind = typed_gml]
+function text_input_simulate_composition(text : string, caret : real, target_start : real, target_length : real, commit : bool) : int32;
+
+// key: a vk_ constant or ord("A"). modifiers: 1 Shift, 2 Ctrl, 4 Alt, 8 Cmd
+[global, bind = typed_gml]
+function text_input_simulate_key(key : int32, modifiers : int32) : int32;

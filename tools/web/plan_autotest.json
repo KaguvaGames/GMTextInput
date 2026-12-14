@@ -1,0 +1,12 @@
+{
+  "timeout": 400000,
+  "pre": [{"cdp": ["Emulation.setFocusEmulationEnabled", {"enabled": true}]}, {"cdp": ["Browser.grantPermissions", {"permissions": ["clipboardReadWrite", "clipboardSanitizedWrite"]}]}],
+  "steps": [
+    {"until": "shot tests ", "timeout": 200000}, {"shot": "tests"},
+    {"until": "shot chat ", "timeout": 60000}, {"shot": "chat"},
+    {"until": "shot name ", "timeout": 60000}, {"shot": "name"},
+    {"until": "shot signin ", "timeout": 60000}, {"shot": "signin"},
+    {"until": "shot notes ", "timeout": 60000}, {"shot": "notes"},
+    {"until": "RESULT=", "timeout": 60000}
+  ]
+}

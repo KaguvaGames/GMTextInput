@@ -1,0 +1,10 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMTextInput_gml/extensions/GMTextInput/*.pdb
+source/GMTextInput_gml/extensions/GMTextInput/*.lib
+source/GMTextInput_gml/extensions/GMTextInput/*.exp
+.DS_Store
+_work/

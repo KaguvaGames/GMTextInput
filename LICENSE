@@ -1,0 +1,39 @@
+GMTextInput
+
+Copyright (c) 2026 Kaguva Games
+
+You may use, copy, change and share this software for free, for any purpose, also in games and apps that you sell,
+under these conditions:
+
+1. Credit. A game, app or other product that uses this software must show this line in its credits, or in another place
+   where its users can read it:
+
+       Uses GMTextInput by Kaguva Games
+
+2. This notice. Copies of this software, changed or not, must keep this file. Say so when you have changed it, and
+   don't present it as your own work.
+3. The work of others inside this software keeps its own licence. See the notes below, if there are any, and the
+   licence files that come with it.
+
+Tips are welcome, never required.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+-------------------------------------------------------------------------------
+It contains SheenBidi (https://github.com/Tehreer/SheenBidi), copyright 2014-2025 Muhammad Tayyab Akram, distributed under the
+Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0. Games that ship the extension ship SheenBidi too and
+should mention it in their credits.
+
+The tables in src/core/ti_unicode_data.h are made from the Unicode Character Database, copyright Unicode, Inc., under the
+Unicode License V3: https://www.unicode.org/license.txt
+
+-------------------------------------------------------------------------------
+Only in the demo, not in the extension:
+
+- fnt_ti_demo is made from Google's Noto fonts, copyright The Noto Project Authors and Adobe, under the SIL Open Font License 1.1
+  (tools/assets/OFL.txt).
+- spr_ti_emoji holds 64 pictures of Noto Emoji (https://github.com/googlefonts/noto-emoji), copyright Google LLC, under the
+  Apache License, Version 2.0.
