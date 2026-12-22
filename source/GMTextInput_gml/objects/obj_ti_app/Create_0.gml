@@ -25,6 +25,7 @@ open_page = function(_page)
 
 // Unattended run: GMTEXTINPUT_AUTOTEST=1, the argument -autotest, or ?autotest=1 in a browser. Tests, pictures of the pages, the
 // log file, and the game ends
+global.ti_autotest = DEMO_AUTOTEST || (os_browser == browser_not_a_browser && environment_get_variable("GMTEXTINPUT_AUTOTEST") != "");
 autotest = DEMO_AUTOTEST || (os_browser == browser_not_a_browser && environment_get_variable("GMTEXTINPUT_AUTOTEST") != "");
 for (var _i = 0; _i <= parameter_count(); _i++) if (string_pos("autotest", parameter_string(_i)) > 0) autotest = true;
 // GMTEXTINPUT_PAGE=0..3 or the argument -page=n: opens that page and writes down the events, for tests with real input methods

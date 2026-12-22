@@ -80,6 +80,7 @@ function tt_new(_options = {})
     var _t = global.tt_state;
     if (_t.field != 0) text_input_destroy(_t.field);
     _t.heard = [];
+    _options.no_learning = true; // a phone's keyboard learns no words from the test
     _t.field = text_input_create_ext(_options, function(_event, _field, _detail) { array_push(global.tt_state.heard, [_event, _field, _detail]); });
     text_input_set_size(_t.field, 200, 24);
     return _t.field;
@@ -350,7 +351,7 @@ function tt_keys()
     tt_do(function()
     {
         var _t = global.tt_state;
-        _t.other = text_input_create_ext({ tab_stop: 2, text: "second" });
+        _t.other = text_input_create_ext({ tab_stop: 2, text: "second", no_learning: true });
         text_input_focus(tt_new({ tab_stop: 1 }));
     });
     tt_wait_event(TextInputEvent.Focus);
@@ -366,15 +367,25 @@ function tt_keys()
     tt_wait_text("one two");
     tt_do(function() { text_input_simulate_key(ord("A"), tt_ctrl()); });
     tt_wait("Ctrl+A", function() { return text_input_get_selected_text(global.tt_state.field) == "one two"; });
-    // the system's clipboard; what was on it comes back (not on iOS: reading it opens an 'Allow Paste' question, which takes the focus)
-    tt_do(function() { global.tt_state.keep = os_browser == browser_not_a_browser && os_type != os_ios && clipboard_has_text() ? clipboard_get_text() : undefined; text_input_simulate_key(ord("C"), tt_ctrl()); });
-    tt_do(function() { text_input_simulate_key(vk_end, 0); });
-    tt_wait("End", function() { return text_input_get_selected_text(global.tt_state.field) == "" && tt_caret() == 7; });
-    tt_do(function() { text_input_simulate_key(ord("V"), tt_ctrl()); });
-    tt_wait_text("one twoone two");
-    tt_do(function() { text_input_set_selection(global.tt_state.field, 0, 7); text_input_simulate_key(ord("X"), tt_ctrl()); });
-    tt_wait_text("one two");
-    tt_do(function() { if (is_string(global.tt_state.keep)) clipboard_set_text(global.tt_state.keep); text_input_simulate_key(vk_delete, 0); });
+    // The system's clipboard. Not in an Android build that tests itself: that one runs on somebody's own phone, and the test
+    // would replace or read what they copied. Its emulator ran this part (December 2026)
+    if (os_type == os_android && DEMO_AUTOTEST)
+    {
+        tt_do(function() { array_push(global.tt_state.lines, "  the system's clipboard: not tried in this build"); text_input_simulate_key(vk_home, 0); });
+        tt_wait("Home", function() { return text_input_get_selected_text(global.tt_state.field) == "" && tt_caret() == 0; });
+        tt_do(function() { text_input_simulate_key(vk_delete, 0); });
+    }
+    else
+    {
+        tt_do(function() { global.tt_state.keep = os_browser == browser_not_a_browser && os_type != os_ios && clipboard_has_text() ? clipboard_get_text() : undefined; text_input_simulate_key(ord("C"), tt_ctrl()); });
+        tt_do(function() { text_input_simulate_key(vk_end, 0); });
+        tt_wait("End", function() { return text_input_get_selected_text(global.tt_state.field) == "" && tt_caret() == 7; });
+        tt_do(function() { text_input_simulate_key(ord("V"), tt_ctrl()); });
+        tt_wait_text("one twoone two");
+        tt_do(function() { text_input_set_selection(global.tt_state.field, 0, 7); text_input_simulate_key(ord("X"), tt_ctrl()); });
+        tt_wait_text("one two");
+        tt_do(function() { if (is_string(global.tt_state.keep)) clipboard_set_text(global.tt_state.keep); text_input_simulate_key(vk_delete, 0); });
+    }
     tt_wait_text("ne two");
     tt_do(function() { text_input_simulate_key(vk_enter, 0); });
     tt_wait_event(TextInputEvent.Submit);
@@ -400,7 +411,8 @@ function tt_keys()
 function tt_secrets()
 {
     tt_part("passwords");
-    tt_do(function() { text_input_focus(tt_new({ password: true, autofill: TextInputAutofill.Password })); });
+    // on a phone: no offer to save the test's password
+    tt_do(function() { text_input_focus(tt_new({ password: true, autofill: os_type == os_android ? TextInputAutofill.None : TextInputAutofill.Password })); });
     tt_wait_event(TextInputEvent.Focus);
     tt_do(function() { text_input_simulate_text("Secret1"); });
     tt_wait_text("Secret1");

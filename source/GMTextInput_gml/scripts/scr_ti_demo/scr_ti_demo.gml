@@ -3,6 +3,15 @@
 #macro DEMO_H 720
 #macro DEMO_AUTOTEST false
 
+/// While the demo tests itself, on somebody's own phone too: no offer to save the test's password, and the keyboard learns no words
+function demo_quiet(_options)
+{
+    if (!global.ti_autotest) return _options;
+    _options.no_learning = true;
+    if (variable_struct_exists(_options, "autofill")) _options.autofill = TextInputAutofill.None;
+    return _options;
+}
+
 function demo_text(_x, _y, _text, _color = c_white, _scale = 1)
 {
     draw_set_color(_color);
@@ -83,10 +92,10 @@ function DemoChat() constructor
     add("Omar", "مرحبا بالعالم 🎮");
     lift = 0;
     last = "";
-    box = new TextInputBox(290, 620, 780, 60, {
+    box = new TextInputBox(290, 620, 780, 60, demo_quiet({
         multiline: true, enter_submits: true, max_length: 300, placeholder: "Write a message", font: fnt_ti_demo, return_key: TextInputReturnKey.Send,
         capitals: TextInputCapitals.Sentences, tab_stop: 1
-    }, function(_event, _box, _detail)
+    }), function(_event, _box, _detail)
     {
         if (_event == TextInputEvent.Submit) send();
         if (_event == TextInputEvent.Above && _box.get_text() == "") _box.set_text(last, true);
@@ -142,10 +151,10 @@ function DemoChat() constructor
 function DemoName() constructor
 {
     name = "";
-    box = new TextInputBox(440, 300, 400, 60, {
+    box = new TextInputBox(440, 300, 400, 60, demo_quiet({
         max_length: 12, placeholder: "Your name", font: fnt_ti_demo, scale: 1.6, return_key: TextInputReturnKey.Done, blur_on_submit: true, blocked: "<>&\"'",
         capitals: TextInputCapitals.Words, autocorrect: 2, align: TextInputAlign.Center
-    }, function(_event, _box, _detail)
+    }), function(_event, _box, _detail)
     {
         if (_event == TextInputEvent.Submit) name = _box.get_text();
         if (_event == TextInputEvent.Refused) shake = 12;
@@ -191,7 +200,7 @@ function DemoSignIn() constructor
     var _o = { font: fnt_ti_demo, tab_stop: 1, keyboard: TextInputKeyboard.Email, autofill: TextInputAutofill.Username, return_key: TextInputReturnKey.Next, placeholder: "name@example.com", autocorrect: 2 };
     var _p = { font: fnt_ti_demo, tab_stop: 2, password: true, autofill: TextInputAutofill.Password, return_key: TextInputReturnKey.Next, placeholder: "Password" };
     var _q = { font: fnt_ti_demo, tab_stop: 3, filter: TextInputFilter.Digits, max_length: 6, keyboard: TextInputKeyboard.Number, autofill: TextInputAutofill.OneTimeCode, return_key: TextInputReturnKey.Go, placeholder: "6 digits" };
-    boxes = [new TextInputBox(440, 210, 400, 40, _o, __listen), new TextInputBox(440, 300, 400, 40, _p, __listen), new TextInputBox(440, 390, 160, 40, _q, __listen)];
+    boxes = [new TextInputBox(440, 210, 400, 40, demo_quiet(_o), __listen), new TextInputBox(440, 300, 400, 40, demo_quiet(_p), __listen), new TextInputBox(440, 390, 160, 40, demo_quiet(_q), __listen)];
     static sign_in = function()
     {
         if (string_pos("@", boxes[0].get_text()) == 0) message = "That isn't an email address";
@@ -231,7 +240,7 @@ function DemoSignIn() constructor
 /// Notes: more text than fits, with scrolling, undo and all the keys
 function DemoNotes() constructor
 {
-    box = new TextInputBox(120, 110, 1040, 520, { multiline: true, accept_tab: true, tab_width: 8, font: fnt_ti_demo, placeholder: "Notes", padding: 12, capitals: TextInputCapitals.Sentences });
+    box = new TextInputBox(120, 110, 1040, 520, demo_quiet({ multiline: true, accept_tab: true, tab_width: 8, font: fnt_ti_demo, placeholder: "Notes", padding: 12, capitals: TextInputCapitals.Sentences }));
     var _text = "Notes\n\nThis page has a longer text. Arrows, Home and End, Page Up and Page Down, words with Ctrl (Option on a Mac), selections with Shift or the mouse: "
         + "two clicks take a word, three a paragraph. Ctrl+Z undoes, Ctrl+Y redoes.\n\n"
         + "\tTabs stand\tin columns\n\tand so\tdo these\n\n"

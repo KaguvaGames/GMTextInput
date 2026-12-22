@@ -45,8 +45,10 @@ are made up by the test; the third column is what came from real input methods.
 | macOS (Apple silicon) | 187 of 187 | Dead keys of a Spanish layout (´ a gives á) | Japanese, Chinese and Korean: `tests/ime_mac.sh` needs an unlocked screen |
 | Linux (X11, Ubuntu 24.04) | 187 of 187 | IBus in the demo: Hangul (한글 안녕), Libpinyin (你好), Mozc (日本語, with its clauses). IBus is told the place of the caret | Fcitx, XWayland |
 | HTML5 | 184 of 184 in headless Edge | Chromium's own path for input methods, driven through DevTools: Japanese, Korean, a cancelled composition, emoji | A phone's browser, Firefox, Safari |
-| Android (arm64, Android 15 emulator) | 184 of 184 | Gboard, English: composition, suggestions, Send, capitals, the keyboard's height | Gboard in other languages, a real phone |
-| iOS (simulator, iOS 27.2) | 184 of 184 | None by hand. The system's keyboard was open during the test and corrected words | A real iPhone; the library for phones is built |
+| Android (arm64, Android 15 emulator) | 184 of 184 | Gboard, English: composition, suggestions, Send, capitals, the keyboard's height | Gboard in other languages |
+| iOS (simulator, iOS 27.2) | 184 of 184 | None by hand. The system's keyboard was open during the test and corrected words | Input methods by hand |
+| iPhone 13 (real phone) | 184 of 184 | None by hand: the self-test, with the system's keyboard open | Japanese, Chinese and Korean keyboards by hand |
+| Pixel 9 (real phone, Android 17) | 182 of 182 | None by hand: the self-test, with Gboard open | The system's clipboard (left out on purpose: the phone is somebody's own, and its emulator passed it); Gboard in other languages |
 
 The core has a test of its own (`tests/core_test.cpp`): 30,240 checks, with all of Unicode's test files for letters that belong together and for text from right to left.
 
