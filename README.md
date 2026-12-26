@@ -23,6 +23,19 @@ chat.focus();
 chat.step();           chat.draw();            chat.destroy();
 ```
 
+## When to use it
+
+**A good choice for:**
+
+- Chat, names and notes with a caret, selection, copy and paste, drawn in your game's own style.
+- Players who write Japanese, Chinese or Korean, or Arabic and Hebrew from right to left.
+
+**Better with something else:**
+
+- A short name or number, once: GameMaker's get_string_async opens a ready window with no extension.
+- Simple typing of a few letters on a computer: GameMaker's keyboard_string is enough.
+- Drawing Hindi, Thai or Khmer text correctly: use GMHarfBuzz. Here players can type it, but its letters are drawn unjoined.
+
 ## Why not GameMaker's own
 
 | In runtime 2024.14 | |
