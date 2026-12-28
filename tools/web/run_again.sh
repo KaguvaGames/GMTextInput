@@ -4,7 +4,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="${1:-$LOCALAPPDATA/Temp/gmx_gmtextinput_web}"
 PORT=$((20000 + RANDOM % 20000))
-python "$ROOT/../GameNetworkingSockets/tools/html5_check/serve.py" "$WORK/site" $PORT > "$WORK/serve.log" 2>&1 &
+python "$ROOT/tools/web/serve.py" "$WORK/site" $PORT > "$WORK/serve.log" 2>&1 &
 SERVER=$!
 sleep 1
 RUN="$WORK/run_$(date +%H%M%S)"
