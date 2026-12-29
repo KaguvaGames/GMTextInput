@@ -165,10 +165,10 @@ The demo tests itself with the environment variable `GMTEXTINPUT_AUTOTEST=1`, th
 
 ## Support
 
-GMTextInput is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMTextInput is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licence
 
-GMTextInput: free to use, also in games you sell. Your game's credits must say "Uses GMTextInput by Kaguva Games". See [LICENSE](LICENSE).
+GMTextInput: free to use, also in games you sell. Your game's credits must say "Uses GMTextInput by Kaguva". See [LICENSE](LICENSE).
 It contains SheenBidi (Apache 2.0): mention it in your credits.
